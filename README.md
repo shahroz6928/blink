@@ -9,7 +9,7 @@ A Claude Code skill for macOS that answers a question by blinking your caps lock
 
 - A Mac with a caps lock light (tested on macOS 15.6)
 - Apple's command line tools: `xcode-select --install`
-- [Claude Code](https://claude.com/claude-code), signed in with `claude auth login`
+- [Claude Code](https://claude.com/claude-code), signed in with `claude auth login`. If the menu says "Claude command not found", run `claude install`, which puts Claude Code where the app looks for it (`~/.local/bin`)
 
 ## Install
 

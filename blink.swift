@@ -9,19 +9,29 @@ guard IOServiceOpen(s, mach_task_self_, UInt32(kIOHIDParamConnectType), &c) == 0
 let sel = Int32(kIOHIDCapsLockState)
 var orig = false, b = false, ok = 0
 IOHIDGetModifierLockState(c, sel, &orig)
+// Put caps lock back if stopped partway (Ctrl-C or kill)
+let lock = NSLock()
+func set(_ on: Bool) { lock.lock(); IOHIDSetModifierLockState(c, sel, on); lock.unlock() }
+let sources = [SIGINT, SIGTERM].map { sig -> DispatchSourceSignal in
+  signal(sig, SIG_IGN)
+  let src = DispatchSource.makeSignalSource(signal: sig, queue: .global())
+  src.setEventHandler { lock.lock(); IOHIDSetModifierLockState(c, sel, orig); exit(130) }
+  src.resume()
+  return src
+}
 // Start dark so the first blink is distinct
-IOHIDSetModifierLockState(c, sel, false)
+set(false)
 usleep(600_000)
 for _ in 0..<n {
-  IOHIDSetModifierLockState(c, sel, true)
+  set(true)
   usleep(350_000)
   IOHIDGetModifierLockState(c, sel, &b)
   if b { ok += 1 }
-  IOHIDSetModifierLockState(c, sel, false)
+  set(false)
   usleep(350_000)
 }
 usleep(300_000)
-IOHIDSetModifierLockState(c, sel, orig)
+set(orig)
 IOHIDGetModifierLockState(c, sel, &b)
 print("blinks confirmed: \(ok)/\(n), final: \(b)")
 IOServiceClose(c)
