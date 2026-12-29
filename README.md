@@ -14,7 +14,7 @@ A Claude Code skill for macOS that answers a question by blinking your caps lock
 ## Install
 
 ```bash
-git clone https://github.com/shahrozplays/blink.git ~/.claude/skills/blink
+git clone https://github.com/shahroz6928/blink.git ~/.claude/skills/blink
 sh ~/.claude/skills/blink/build.sh
 open ~/.claude/skills/blink/BlinkAnswer.app
 ```
